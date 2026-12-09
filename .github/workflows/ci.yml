@@ -8,6 +8,23 @@ on:
   workflow_dispatch:
 
 jobs:
+  required-checks:
+    name: build (${{ matrix.os }})
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os:
+          - windows-latest
+          - ubuntu-latest
+          - macos-latest
+    steps:
+      - name: Verify matrix passed
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: test "$BUILD_RESULT" = success
+
   build:
     runs-on: ${{ matrix.os }}
     strategy:
