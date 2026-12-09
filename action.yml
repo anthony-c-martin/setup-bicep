@@ -7,7 +7,10 @@ branding:
 inputs:
   version:
     required: false
-    description: 'The version of Bicep to use (defaults to latest)'
+    description: 'Deprecated: use bicep.version in bicepconfig.json instead. Cannot be combined with root.'
+  root:
+    required: false
+    description: 'Directory to search for bicepconfig.json, relative to the GitHub workspace'
 runs:
   using: node24
   main: dist/index.cjs

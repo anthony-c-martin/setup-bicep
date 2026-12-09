@@ -8,6 +8,23 @@ on:
   workflow_dispatch:
 
 jobs:
+  required-checks:
+    name: build (${{ matrix.os }})
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os:
+          - windows-latest
+          - ubuntu-latest
+          - macos-latest
+    steps:
+      - name: Verify matrix passed
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: test "$BUILD_RESULT" = success
+
   build:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -17,18 +34,43 @@ jobs:
           - windows-latest
           - ubuntu-latest
           - macos-latest
+        config:
+          - latest
+          - pinned
+          - inherited
 
     steps:
       - name: Git Checkout
         uses: actions/checkout@v7
 
+      - name: Configure pinned version
+        if: matrix.config != 'latest'
+        shell: bash
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: |
+          mkdir -p infra
+          echo '{"bicep":{"version":"0.45.6"}}' > bicepconfig.json
+          if [[ "$CONFIG" == inherited ]]; then
+            echo '{"extends":"../bicepconfig.json"}' > infra/bicepconfig.json
+          fi
+
       - name: Setup Bicep
         uses: ./
+        with:
+          root: ${{ matrix.config == 'inherited' && 'infra' || '.' }}
 
       - name: Verify Bicep
         shell: bash
+        env:
+          CONFIG: ${{ matrix.config }}
         run: |
-          bicep --version
+          actual="$(bicep --version)"
+          echo "$actual"
+          if [[ "$CONFIG" != latest && "$actual" != "Bicep CLI version 0.45.6 "* ]]; then
+            echo "::error::Expected Bicep 0.45.6, got: $actual"
+            exit 1
+          fi
           resolved="$(command -v bicep)"
           echo "Resolved bicep to: $resolved"
           if ! grep -Eqi 'hostedtoolcache.*/bicep/' <<< "$resolved"; then

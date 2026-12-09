@@ -8,6 +8,7 @@
     ".": "./dist/index.cjs"
   },
   "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.mts",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && tsdown --config ./tsdown.config.mts"
   },
