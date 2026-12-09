@@ -1,8 +1,14 @@
 import path from 'path';
 import fs from 'fs/promises';
+import * as core from '@actions/core';
 import { Bicep, resolveConfigChain, selectHighestSatisfyingVersion } from '@azure/bicep-rpc-client';
 
-export async function getVersion(root: string): Promise<string | undefined> {
+export async function getVersion(root: string, requestedVersion?: string): Promise<string | undefined> {
+  if (requestedVersion) {
+    core.warning('The "version" input is deprecated. Please set bicep.version in bicepconfig.json instead.');
+    return requestedVersion === 'latest' ? undefined : requestedVersion.replace(/^v/, '');
+  }
+
   if (!(await fs.stat(root)).isDirectory()) {
     throw new Error(`Bicep configuration root is not a directory: ${root}`);
   }

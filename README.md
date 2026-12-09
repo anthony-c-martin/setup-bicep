@@ -13,7 +13,10 @@ A GitHub Action that installs the [Bicep CLI](https://github.com/Azure/bicep) an
 
 See [action.yml](./action.yml) for the supported inputs.
 
-### Basic:
+### Install Bicep
+
+Check out your repository before running the action so it can read your Bicep
+configuration. If no version is configured, the action installs the latest release.
 
 ```yaml
 steps:
@@ -22,9 +25,10 @@ steps:
   - run: bicep lint --pattern './infra/**/*.bicep'
 ```
 
-### Pin to a specific version:
+### Pin your Bicep version
 
-Set `bicep.version` in your `bicepconfig.json`:
+Commit a `bicepconfig.json` file with `bicep.version` set to keep your workflow
+on a specific Bicep release:
 
 ```json
 {
@@ -34,13 +38,19 @@ Set `bicep.version` in your `bicepconfig.json`:
 }
 ```
 
-Version resolution uses `@azure/bicep-rpc-client`, including JSON comments,
-`extends` chains, and version ranges (for example, `">=0.45.0, <0.46.0"`).
-For a range, the highest matching release returned by the release feed is installed.
-Invalid constraints or ranges with no matching release fail the action.
+You can also use a version range, such as `">=0.45.0, <0.46.0"`, to install the
+newest available release within those bounds. If the version constraint is invalid
+or no available release matches the range, the action fails instead of installing
+a different version.
 
-Discovery starts at the GitHub workspace root and searches parent directories.
-To start in another directory, set `root`:
+Configuration files can include JSON comments and inherit settings from another
+file using `extends`.
+
+### Use configuration from another directory
+
+By default, the action looks for `bicepconfig.json` in your repository root, then
+in parent directories. Set `root` to start the search in a different directory,
+such as the folder containing your infrastructure:
 
 ```yaml
 steps:
@@ -52,6 +62,15 @@ steps:
 ```
 
 Any warnings or errors emitted are annotated directly on the changed lines thanks to the bundled problem matcher.
+
+### Deprecated `version` input
+
+The optional `version` input is still supported for compatibility, but emits a
+warning. Please migrate to `bicep.version` in `bicepconfig.json`.
+When supplied, `version` overrides configuration-based version selection and accepts
+exact versions with or without a leading `v`, or `latest`.
+Combining `version` with an explicitly supplied `root` (including `root: .`) fails
+the action.
 
 ## License
 

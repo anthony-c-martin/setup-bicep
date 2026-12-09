@@ -13,8 +13,14 @@ async function main() {
 
     const platform: string = os.platform();
     const arch: string = os.arch();
-    const root = path.resolve(process.env.GITHUB_WORKSPACE || process.cwd(), core.getInput('root') || '.');
-    const version = await getVersion(root);
+    const rootInput = core.getInput('root');
+    const versionInput = core.getInput('version');
+    if (versionInput && rootInput) {
+      throw new Error('The "version" and "root" inputs cannot be used together. Set bicep.version in bicepconfig.json instead.');
+    }
+
+    const root = path.resolve(process.env.GITHUB_WORKSPACE || process.cwd(), rootInput || '.');
+    const version = await getVersion(root, versionInput);
 
     const downloadUrl = await Bicep.getDownloadUrl(version, platform, arch);
 

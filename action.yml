@@ -5,10 +5,12 @@ branding:
   icon: box
   color: yellow
 inputs:
+  version:
+    required: false
+    description: 'Deprecated: use bicep.version in bicepconfig.json instead. Cannot be combined with root.'
   root:
     required: false
     description: 'Directory to search for bicepconfig.json, relative to the GitHub workspace'
-    default: '.'
 runs:
   using: node24
   main: dist/index.cjs
