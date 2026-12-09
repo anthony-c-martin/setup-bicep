@@ -5,6 +5,7 @@ import * as exec from '@actions/exec';
 import * as core from '@actions/core';
 import * as tc from '@actions/tool-cache';
 import { Bicep } from '@azure/bicep-rpc-client';
+import { getVersion } from './version';
 
 async function main() {
   try {
@@ -12,7 +13,8 @@ async function main() {
 
     const platform: string = os.platform();
     const arch: string = os.arch();
-    const version = core.getInput('version') || undefined;
+    const root = path.resolve(process.env.GITHUB_WORKSPACE || process.cwd(), core.getInput('root') || '.');
+    const version = await getVersion(root);
 
     const downloadUrl = await Bicep.getDownloadUrl(version, platform, arch);
 

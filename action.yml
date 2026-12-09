@@ -5,9 +5,10 @@ branding:
   icon: box
   color: yellow
 inputs:
-  version:
+  root:
     required: false
-    description: 'The version of Bicep to use (defaults to latest)'
+    description: 'Directory to search for bicepconfig.json, relative to the GitHub workspace'
+    default: '.'
 runs:
   using: node24
   main: dist/index.cjs

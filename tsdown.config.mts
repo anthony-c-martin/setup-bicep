@@ -8,6 +8,8 @@ export default defineConfig({
   platform: 'node',
   target: 'es2021',
   format: ['cjs', 'esm'],
+  // The UMD entry hides require calls from the bundler.
+  alias: { 'jsonc-parser': 'jsonc-parser/lib/esm/main.js' },
   copy: [
     { from: 'src/assets/*', to: 'dist' },
   ],
